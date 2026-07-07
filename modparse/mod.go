@@ -36,6 +36,13 @@ func Parse(data []byte) (types.ModuleInfo, []types.DepInfo, error) {
 			continue
 		}
 
+		if strings.HasPrefix(line, "//") {
+			if strings.Contains(line, "indirect") && len(deps) > 0 {
+				deps[len(deps)-1].Indirect = true
+			}
+			continue
+		}
+
 		if inRequire && strings.Contains(line, "/") {
 			parts := strings.Fields(line)
 			if len(parts) >= 2 {
@@ -61,12 +68,6 @@ func Parse(data []byte) (types.ModuleInfo, []types.DepInfo, error) {
 					Indirect:    false,
 					UpdateAvail: false,
 				})
-			}
-		}
-
-		if strings.HasPrefix(line, "// indirect") {
-			if len(deps) > 0 {
-				deps[len(deps)-1].Indirect = true
 			}
 		}
 	}
